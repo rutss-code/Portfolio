@@ -1,3 +1,11 @@
+import {
+  GIRL_WIDTH,
+  GIRL_HEIGHT,
+  GIRL_PALETTE,
+  GIRL_FRAMES,
+  CHOREOGRAPHY,
+} from "./pixelGirl.js";
+
 const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (e0, e1, x) => {
@@ -126,10 +134,12 @@ const VINES = [
 ];
 
 export function createScene(options = {}) {
+  const showGirl = options.showGirl !== false;
   return {
-    angle: 0.06,
+    angle: showGirl ? 0.28 : 0.06,
     velocity: 0,
-    showGirl: Boolean(options.showGirl),
+    showGirl,
+    girlLeftSwing: false,
     particles: Array.from({ length: 40 }, () => ({
       x: Math.random() * 0.84,
       y: 0.14 + Math.random() * 0.76,
@@ -156,47 +166,82 @@ function sampleLeafColor(light) {
   }
 }
 
-function sampleGirl(x, y, time, swing, height) {
-  const t = time % 16;
-  if (t > 9) return null;
+function stampGirl(scene, width, height, time, swing, out) {
+  if (!scene.showGirl) return;
 
-  const grassY = height * 0.78;
-  const swingX = (swing.leftEnd + swing.rightEnd) / 2;
-  let centerX;
-  let topY;
-  let walking = false;
+  const { swingDuration, hopOffEnd, walkCenterEnd, groundV } = CHOREOGRAPHY;
 
-  if (t < 4.5) {
-    centerX = swingX;
-    topY = swing.seatY - 12;
-  } else if (t < 6) {
-    const p = (t - 4.5) / 1.5;
-    centerX = lerp(swingX, swing.leftEnd - 15, p);
-    topY = lerp(swing.seatY - 12, grassY - 12, p) - Math.sin(p * Math.PI) * 11;
+  // Hand off cleanly to the 60fps #girl-stage overlay once she reaches center
+  if (time > walkCenterEnd) return;
+
+  let centerX = width * 0.5;
+  let footY = groundV * height;
+  let frameName = "idle";
+  let shadowAlpha = 0;
+  let flipX = false;
+
+  if (time <= swingDuration) {
+    centerX = (swing.leftEnd + swing.rightEnd) * 0.5;
+    footY = swing.seatY + 1.2;
+    frameName = "sit";
+    flipX = true;
+  } else if (time <= hopOffEnd) {
+    const p = (time - swingDuration) / (hopOffEnd - swingDuration);
+    const startX = width * 0.715;
+    const landX = width * 0.61;
+    centerX = lerp(startX, landX, p);
+    footY =
+      lerp(swing.seatY + 1.2, groundV * height, p) -
+      Math.sin(p * Math.PI) * (height * 0.085);
+    frameName = p < 0.72 ? "jump" : "crouch";
+    shadowAlpha = 0.25 * p;
   } else {
-    centerX = lerp(swing.leftEnd - 15, swing.leftEnd - 48, (t - 6) / 3);
-    topY = grassY - 12;
-    walking = true;
+    const p = (time - hopOffEnd) / (walkCenterEnd - hopOffEnd);
+    centerX = lerp(width * 0.61, width * 0.5, p);
+    footY = groundV * height;
+    frameName = Math.floor(time * 7) % 2 === 0 ? "walk1" : "walk2";
+    flipX = true;
+    shadowAlpha = 0.36;
   }
 
-  const px = Math.round(x) - Math.round(centerX - 4);
-  const py = Math.round(y) - Math.round(topY);
+  // Soft pixel ground shadow on the meadow beneath the girl
+  if (shadowAlpha > 0.04) {
+    const sy = Math.round(groundV * height);
+    const sxCenter = Math.round(centerX);
+    if (sy >= 0 && sy < height) {
+      for (let dx = -4; dx <= 3; dx++) {
+        const sx = sxCenter + dx;
+        if (sx < 0 || sx >= width) continue;
+        const falloff = 1 - Math.abs(dx + 0.5) / 4.5;
+        const idx = sy * width + sx;
+        const darken = 1 - shadowAlpha * falloff;
+        out.r[idx] *= darken;
+        out.g[idx] *= darken;
+        out.b[idx] *= darken;
+      }
+    }
+  }
 
-  const still = [
-    "..HHHH..", ".HHHHHH.", ".HSSSSH.", ".HSSSSH.", "..SSSS..",
-    "...JJ...", "..JJJJ..", "..J..J..", "..J..J..", "..B..B..", ".BB..BB.",
-  ];
-  const step = [
-    "..HHHH..", ".HHHHHH.", ".HSSSSH.", ".HSSSSH.", "..SSSS..",
-    "...JJ...", "..JJJJ..", "..J..J..", "...J.J..", "..B...B.", ".BB..BB.",
-  ];
+  const rows = GIRL_FRAMES[frameName] || GIRL_FRAMES.idle;
+  const startX = Math.round(centerX - GIRL_WIDTH / 2);
+  const startY = Math.round(footY - 14);
 
-  const pixel = (walking && Math.floor(t * 7) % 2 === 0 ? step : still)[py]?.[px];
-  if (pixel === "H") return [72, 42, 33];
-  if (pixel === "S") return [241, 184, 130];
-  if (pixel === "J") return [221, 103, 119];
-  if (pixel === "B") return [48, 63, 103];
-  return null;
+  for (let py = 0; py < GIRL_HEIGHT; py++) {
+    const gy = startY + py;
+    if (gy < 0 || gy >= height) continue;
+    const row = rows[py];
+    const rowOffset = gy * width;
+    for (let px = 0; px < GIRL_WIDTH; px++) {
+      const gx = startX + px;
+      if (gx < 0 || gx >= width) continue;
+      const rgb = GIRL_PALETTE[row[flipX ? GIRL_WIDTH - 1 - px : px]];
+      if (!rgb) continue;
+      const idx = rowOffset + gx;
+      out.r[idx] = rgb[0];
+      out.g[idx] = rgb[1];
+      out.b[idx] = rgb[2];
+    }
+  }
 }
 
 function trunkLeftEdge(v, sy) {
@@ -615,14 +660,6 @@ function renderPixel(x, y, w, h, texScale, time, s, scene, shoreY, farHillTop, m
       setRgb(72, 42, 22);
     }
   }
-
-  // Optional character sprite (disabled by default to match reference image)
-  if (scene.showGirl) {
-    const charColor = sampleGirl(x, y, time, s, h);
-    if (charColor) {
-      setRgb(charColor[0], charColor[1], charColor[2]);
-    }
-  }
 }
 
 function branchYAtU(u) {
@@ -635,9 +672,20 @@ function branchYAtU(u) {
 export function renderFrame(scene, width, height, time, delta, out) {
   delta = Math.min(delta, 0.1);
 
-  scene.velocity +=
-    (-7.2 * scene.angle - 0.42 * scene.velocity + 0.52 * Math.sin(time * 0.75)) * delta;
-  scene.angle = clamp(scene.angle + scene.velocity * delta, -0.45, 0.45);
+  if (scene.showGirl && time <= CHOREOGRAPHY.swingDuration) {
+    // One full back-and-forth swing returning to center at swingDuration
+    const phase = (time / CHOREOGRAPHY.swingDuration) * Math.PI * 1.5;
+    scene.angle = 0.28 * Math.cos(phase) - 0.06 * Math.sin(phase);
+    scene.velocity = 0.55;
+  } else {
+    if (scene.showGirl && !scene.girlLeftSwing) {
+      scene.girlLeftSwing = true;
+      scene.velocity = 0.48;
+    }
+    scene.velocity +=
+      (-7.2 * scene.angle - 0.42 * scene.velocity + 0.52 * Math.sin(time * 0.75)) * delta;
+    scene.angle = clamp(scene.angle + scene.velocity * delta, -0.45, 0.45);
+  }
 
   const centerU = 0.715;
   const halfSpan = clamp(height * 0.115, width * 0.058, width * 0.095);
@@ -730,6 +778,8 @@ export function renderFrame(scene, width, height, time, delta, out) {
       out.b[i] = cb;
     }
   }
+
+  stampGirl(scene, width, height, time, swing, out);
 
   out.bg = [12, 30, 22];
 }
