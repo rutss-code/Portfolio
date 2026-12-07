@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#071d1d">
+    <title><%= name %> | Portfolio</title>
+    <link rel="stylesheet" href="/css/style.css">
+  </head>
+
+  <body>
+    <main id="top" class="canvas-hero">
+      <canvas id="lakeside-canvas" aria-hidden="true"></canvas>
+
+      <nav class="site-nav">
+        <a class="site-nav__brand" href="#top">RG</a>
+
+        <div class="site-nav__links">
+          <a href="#about">About</a>
+          <a href="#work">Work</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+
+      <section id="hero-intro" class="canvas-intro">
+        <p class="canvas-intro__hello">Hello, I’m</p>
+        <h1><%= name %></h1>
+        <p class="canvas-intro__role"><%= role %></p>
+        <a href="#work">Explore my work →</a>
+      </section>
+    </main>
+
+    <section id="about" class="portfolio-section">
+      <p class="eyebrow">About me</p>
+      <h2>I build thoughtful, practical digital experiences.</h2>
+      <p>
+        I am a full-stack developer interested in MERN applications,
+        IoT projects, and solving real-world problems through technology.
+      </p>
+    </section>
+
+    <section id="work" class="portfolio-section portfolio-section--dark">
+      <p class="eyebrow">Selected work</p>
+      <h2>Projects coming soon.</h2>
+
+      <div class="project-grid">
+        <article class="project-card">
+          <span>01</span>
+          <h3>Your first project</h3>
+          <p>Add your project description here.</p>
+        </article>
+
+        <article class="project-card">
+          <span>02</span>
+          <h3>Your next project</h3>
+          <p>Add your project description here.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="contact" class="portfolio-section">
+      <p class="eyebrow">Let’s connect</p>
+      <h2>Have a project in mind?</h2>
+      <a class="contact-link" href="mailto:hello@example.com">
+        hello@example.com
+      </a>
+    </section>
+
+    <script type="module" src="/js/script.js"></script>
+  </body>
+</html>
