@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#071d1d">
     <title><%= name %> | Portfolio</title>
     <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="/css/pixel-cards.css">
   </head>
 
   <body>
@@ -17,6 +18,7 @@
 
         <div class="site-nav__links">
           <a href="#about">About</a>
+          <a href="#experience">Experience</a>
           <a href="#work">Work</a>
           <a href="#contact">Contact</a>
         </div>
@@ -26,47 +28,223 @@
         <p class="canvas-intro__hello">Hello, I’m</p>
         <h1><%= name %></h1>
         <p class="canvas-intro__role"><%= role %></p>
-        <a href="#work">Explore my work →</a>
+        <a href="#work">Explore My work →</a>
       </section>
     </main>
 
-    <section id="about" class="portfolio-section">
-      <p class="eyebrow">About me</p>
-      <h2>I build thoughtful, practical digital experiences.</h2>
-      <p>
-        I am a full-stack developer interested in MERN applications,
-        IoT projects, and solving real-world problems through technology.
-      </p>
+<section id="about" class="portfolio-section">
+      <div class="about-section">
+        <!-- HERO -->
+        <div class="about-hero">
+
+          <div class="about-lanyard">
+            <div id="lanyard-root"></div>
+          </div>
+
+          <div class="about-intro">
+            <p>
+              I'm a Third-Year Computer Engineering student
+              passionate about building full-stack applications
+              and understanding how systems work under the hood.
+            </p>
+            <p>
+              I enjoy connecting hardware and software,
+              developing practical solutions, and exploring
+              technologies that power modern applications.
+            </p>
+          </div>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="about-content">
+          <!-- LEFT COLUMN -->
+          <div class="about-left">
+            <!-- EDUCATION -->
+            <div class="about-block">
+              <h4>EDUCATION</h4>
+              <h3>B.E. Computer Engineering</h3>
+              <p>Third Year | Mumbai University</p>
+            </div>
+
+            <!-- ACADEMICS -->
+            <div class="about-block">
+              <h4>ACADEMIC PERFORMANCE</h4>
+              <h2>CGPA <span>8.8</span></h2>
+              <div class="semester">
+                <p>SEM 01 <strong>8.32</strong></p>
+                <p>SEM 02 <strong>8.79</strong></p>
+                <p>SEM 03 <strong>9.09</strong></p>
+                <p>SEM 04 <strong>9.00</strong></p>
+              </div>
+            </div>
+
+            <!-- TECH STACK -->
+            <div class="about-tech">
+              <h4>TECH STACK</h4>
+
+              <div class="tech-item">
+                <span>LANGUAGES</span>
+                <p>Java, JavaScript, Python</p>
+              </div>
+
+              <div class="tech-item">
+                <span>FRONTEND</span>
+                <p>HTML, CSS, React</p>
+              </div>
+
+              <div class="tech-item">
+                <span>BACKEND</span>
+                <p>Node.js, Express.js</p>
+              </div>
+
+              <div class="tech-item">
+                <span>DATABASES</span>
+                <p>MongoDB, SQL</p>
+              </div>
+
+              <div class="tech-item">
+                <span>IoT & EMBEDDED</span>
+                <p>ESP32, Arduino, Sensors</p>
+              </div>
+
+              <div class="tech-item">
+                <span>AI / ML</span>
+                <p>Currently Exploring</p>
+              </div>
+
+              <div class="tech-item">
+                <span>DEVOPS</span>
+                <p>Docker</p>
+              </div>
+
+              <div class="tech-item">
+                <span>LEARNING</span>
+                <p>CI/CD, Kubernetes</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN -->
+          <div class="about-right">
+            <p class="eyebrow">FOUR THINGS THAT DEFINE ME</p>
+
+            <div class="about-point">
+              <span class="point-number">01</span>
+              <div>
+                <h3>HARDWARE MEETS SOFTWARE</h3>
+                <p>
+                  I enjoy working with both hardware and software, from experimenting with microcontrollers and sensors to connecting them with applications that solve real-world problems.
+                </p>
+              </div>
+            </div>
+
+            <div class="about-point">
+              <span class="point-number">02</span>
+              <div>
+                <h3>BUILDING END TO END</h3>
+                <p>
+                  I like understanding how different parts of an application come together, from designing the frontend to developing backend logic and working with databases.
+                </p>
+              </div>
+            </div>
+
+            <div class="about-point">
+              <span class="point-number">03</span>
+              <div>
+                <h3>ALL IN, WHEN IT MATTERS</h3>
+                <p>
+                  I believe in giving a task my complete effort. I enjoy taking ownership, figuring things out, working through challenges and staying committed until I have something meaningful to show for it.
+                </p>
+              </div>
+            </div>
+
+            <div class="about-point">
+              <span class="point-number">04</span>
+              <div>
+                <h3>ALWAYS LOOKING AHEAD</h3>
+                <p>
+                  I'm curious about emerging technologies and constantly looking to expand my skills. AI/ML is an area I want to explore further, along with modern development tools and technologies.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="work" class="portfolio-section portfolio-section--dark">
-      <p class="eyebrow">Selected work</p>
-      <h2>Projects coming soon.</h2>
+  <p class="eyebrow">Selected work</p>
+  <h2>My projects.</h2>
 
-      <div class="project-grid">
-        <article class="project-card">
-          <span>01</span>
-          <h3>Your first project</h3>
-          <p>Add your project description here.</p>
-        </article>
+  <div class="projects-grid">
+    <% projects.forEach((project, index) => { %>
+      <article class="project-card">
+        <span class="project-card__number"><%= String(index + 1).padStart(2, '0') %></span>
+        <h3 class="project-card__title"><%= project.title %></h3>
+        <p class="project-card__text"><%= project.description %></p>
+        <p class="project-card__impact"><strong>Impact</strong><%= project.impact %></p>
+        <div class="project-card__links">
+          <a href="<%= project.live %>" target="_blank" rel="noopener noreferrer">Live demo</a>
+          <a href="<%= project.github %>" target="_blank" rel="noopener noreferrer">GitHub</a>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
 
-        <article class="project-card">
-          <span>02</span>
-          <h3>Your next project</h3>
-          <p>Add your project description here.</p>
+    <section id="experience" class="portfolio-section">
+      <p class="eyebrow">Experience</p>
+      <h2>Where I’ve worked</h2>
+
+      <div class="experience-grid">
+        <article class="experience-card">
+          <span>2023</span>
+          <h3>ECELL DMCE</h3>
+          <p>Frontend Developer</p>
         </article>
       </div>
     </section>
 
-    <section id="contact" class="portfolio-section">
+    <section id="contact" class="portfolio-section portfolio-section--dark">
       <p class="eyebrow">Let’s connect</p>
-      <h2>Have a project in mind?</h2>
-      <a class="contact-link" href="mailto:hello@example.com">
-        hello@example.com
+      <h3>Interested in networking and sharing ideas? Connect with me on LinkedIn.</h3>
+      <a class="contact-link" href="https://www.linkedin.com/in/rutuja-gujar-168771306/" target="_blank" rel="noopener noreferrer">
+        LinkedIn
+      </a>
+      <br>
+      <br>
+
+      <p class="eyebrow">Let’s Talk</p>
+      <h3>Have a question, opportunity, or just want to discuss something interesting? Feel free to reach out via email.</h3>
+      <a class="contact-link" href="mailto:rutujagujar08@example.com">
+        rutujagujar08@example.com
+      </a>
+      <a class="contact-link" href="mailto:rutujagujar73@example.com">
+        rutujagujar73@example.com
+      </a>
+      <br>
+      <br>
+
+      <p class="eyebrow">Let’s Collaborate</p>
+      <h3>Want to build something exciting together? Explore my projects and collaborate with me on GitHub.</h3>
+      <a class="contact-link" href="https://github.com/rutss-code" target="_blank" rel="noopener noreferrer">
+        GitHub
       </a>
     </section>
 
     <canvas id="girl-stage" aria-hidden="true"></canvas>
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.0.0",
+    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client?deps=react@19.0.0",
+    "three": "https://esm.sh/three@0.170.0"
+  }
+}
+</script>
+<script type="module" src="/js/lanyard-init.js"></script>
+    <script src="/js/pixel-cards.js"></script>
+    <script src="/js/decrypted-text.js"></script>
     <script type="module" src="/js/script.js"></script>
   </body>
 </html>

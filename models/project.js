@@ -1,13 +1,25 @@
-// Starter shape for projects. Replace this with a database model when needed.
-module.exports = [
+const projects = [
   {
-    title: 'Your first project',
-    description: 'Add a case study, app, website, or design project here.',
-    url: '#'
+    title: 'Project 1',
+    description: 'Write what the project does and the tech you used.',
+    impact: 'Write the result or the problem it solved.',
+    live: '#',
+    github: '#'
   },
   {
-    title: 'Your next project',
-    description: 'Each card can link to its own detailed project page.',
-    url: '#'
+    title: 'Project 2',
+    description: 'Write what the project does and the tech you used.',
+    impact: 'Write the result or the problem it solved.',
+    live: '#',
+    github: '#'
+  },
+  {
+    title: 'Project 3',
+    description: 'Write what the project does and the tech you used.',
+    impact: 'Write the result or the problem it solved.',
+    live: '#',
+    github: '#'
   }
 ];
+
+module.exports = projects;

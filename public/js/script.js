@@ -11,20 +11,30 @@ import {
 const canvas = document.querySelector("#lakeside-canvas");
 const context = canvas.getContext("2d");
 const intro = document.querySelector("#hero-intro");
+const topSection = document.querySelector("#top") || intro;
 const aboutSection = document.querySelector("#about");
+const workSection = document.querySelector("#work");
 const girlStage = document.querySelector("#girl-stage");
 const girlContext = girlStage.getContext("2d");
+
+// Only jump across Hero (#top), About (#about), and Work (#work)
+const jumpTargets = [
+  topSection,
+  aboutSection,
+  workSection,
+].filter(Boolean);
+
+const aboutIndex = Math.max(1, jumpTargets.indexOf(aboutSection));
+const workIndex = workSection ? jumpTargets.indexOf(workSection) : -1;
 
 const reduceMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
 ).matches;
 
+// Keep hero scene girl visible only until she hands off to #girl-stage
 const scene = createScene({ showGirl: !reduceMotion });
+let heroEngineGirlHidden = false;
 
-/*
-  Higher value = smaller / finer pixels.
-  220 gives a crisp pixel-art grid across desktop and mobile viewports.
-*/
 const dots = 220;
 const bgFps = 24;
 
@@ -51,13 +61,148 @@ let scrollCancelled = false;
 let scrollStartTime = 0;
 let scrollStartY = 0;
 let scrollTargetY = 0;
-let userHasScrolled = false;
 let landedAt = null;
 let lastClearedRect = null;
+
+// Section jump state
+let currentSectionIdx = aboutIndex;
+let hasEnteredSectionJumps = false;
+let sectionJumpActive = false;
+let sectionJumpFlip = false;
+let sectionJumpStartTime = 0;
+let sectionJumpFromX = 0;
+let sectionJumpFromY = 0;
+let sectionJumpToX = 0;
+let sectionJumpToY = 0;
+let lastSectionJumpTime = 0;
+
+const SECTION_JUMP_DURATION_MS = 550;
+const SECTION_JUMP_COOLDOWN_MS = 700;
+const CROUCH_HOLD_SEC = 0.15;
+const WALK_DURATION_SEC = 1.2;
+
+const SECTION_LANDING_CONFIG = {
+  default: {
+    desktopBottomOffset: 44,
+    mobileBottomOffset: 36,
+    desktopXRatio: 0.88,
+    mobileXRatio: 0.82,
+  },
+  about: {
+    desktopBottomOffset: 48,
+    mobileBottomOffset: 40,
+    desktopXRatio: 0.9,
+    mobileXRatio: 0.84,
+  },
+};
+
+function getSectionLandingConfig(sectionEl) {
+  if (sectionEl === aboutSection) {
+    return { ...SECTION_LANDING_CONFIG.default, ...SECTION_LANDING_CONFIG.about };
+  }
+  return SECTION_LANDING_CONFIG.default;
+}
+
+function hideHeroSceneGirlOnce() {
+  if (heroEngineGirlHidden) return;
+  heroEngineGirlHidden = true;
+  if (scene && typeof scene === "object") {
+    scene.showGirl = false;
+  }
+}
 
 function cancelAutoScroll() {
   scrollCancelled = true;
   scrollActive = false;
+}
+
+function getHeroGroundTarget() {
+  const startFootY = Math.round(CHOREOGRAPHY.groundV * rows) * cellSize;
+  const targetX =
+    stageWidth > 760
+      ? Math.min(stageWidth * 0.78, stageWidth - 96)
+      : stageWidth * 0.72;
+  return {
+    landingFootY: startFootY,
+    targetX,
+  };
+}
+
+function getSectionTarget(sectionEl) {
+  if (!sectionEl || sectionEl === topSection || sectionEl === intro) {
+    return getHeroGroundTarget();
+  }
+
+  const rect = sectionEl.getBoundingClientRect();
+  const top = rect.top + window.scrollY;
+  const height = rect.height;
+  const isDesktop = stageWidth > 760;
+  const cfg = getSectionLandingConfig(sectionEl);
+
+  const bottomOffset = isDesktop ? cfg.desktopBottomOffset : cfg.mobileBottomOffset;
+  const xRatio = isDesktop ? cfg.desktopXRatio : cfg.mobileXRatio;
+  const edgePad = isDesktop ? 72 : 48;
+
+  const landingFootY = top + Math.max(120, height - bottomOffset);
+  const targetX = Math.min(stageWidth * xRatio, stageWidth - edgePad);
+
+  return {
+    landingFootY,
+    targetX,
+  };
+}
+
+// Clear target index across #top, #about, and #work (never #experience or #contact)
+function getTargetSectionFromScroll() {
+  const y = window.scrollY;
+  const heroCutoff = Math.max(120, canvasHeight * 0.35);
+
+  if (y < heroCutoff) {
+    return 0;
+  }
+
+  if (workSection && workIndex !== -1) {
+    const workTopAbs = workSection.getBoundingClientRect().top + y;
+    // Enter #work once scrolled reasonably into it; jump back to #about once scrolled above workTop - 120
+    if (y + window.innerHeight * 0.45 >= workTopAbs) {
+      return workIndex;
+    }
+  }
+
+  return aboutIndex;
+}
+
+function beginJumpTo(targetIdx, now = performance.now()) {
+  if (reduceMotion || sectionJumpActive || scrollActive) return;
+  if (now - lastSectionJumpTime < SECTION_JUMP_COOLDOWN_MS) return;
+  if (targetIdx < 0 || targetIdx >= jumpTargets.length) return;
+  if (targetIdx === currentSectionIdx) return;
+
+  hideHeroSceneGirlOnce();
+  heroGirlCleared = true;
+  scrollActive = false;
+  scrollDone = true;
+  if (!introShown) {
+    introShown = true;
+    intro.classList.add("is-visible");
+  }
+
+  updateLayoutMetrics();
+  const fromEl = jumpTargets[currentSectionIdx] || aboutSection;
+  const toEl = jumpTargets[targetIdx];
+  const fromPos = getSectionTarget(fromEl);
+  const toPos = getSectionTarget(toEl);
+
+  sectionJumpFlip = targetIdx < currentSectionIdx;
+  currentSectionIdx = targetIdx;
+  hasEnteredSectionJumps = true;
+  sectionJumpActive = true;
+  lastSectionJumpTime = now;
+  sectionJumpStartTime = now;
+  sectionJumpFromX = fromPos.targetX;
+  sectionJumpFromY = fromPos.landingFootY;
+  sectionJumpToX = toPos.targetX;
+  sectionJumpToY = toPos.landingFootY;
 }
 
 window.addEventListener("wheel", cancelAutoScroll, { passive: true });
@@ -77,8 +222,24 @@ window.addEventListener("keydown", (event) => {
 window.addEventListener(
   "scroll",
   () => {
-    if (window.scrollY > 40 && !scrollActive && !scrollDone) {
-      userHasScrolled = true;
+    if (reduceMotion || sectionJumpActive || scrollActive) return;
+
+    const heroDone = clockTime >= CHOREOGRAPHY.walkCenterEnd;
+    const walkDone =
+      landedAt === null ||
+      clockTime - landedAt >= CROUCH_HOLD_SEC + WALK_DURATION_SEC;
+
+    if (!hasEnteredSectionJumps && heroDone && walkDone) {
+      hasEnteredSectionJumps = true;
+      currentSectionIdx = getTargetSectionFromScroll();
+      return;
+    }
+
+    if (hasEnteredSectionJumps) {
+      const desiredIdx = getTargetSectionFromScroll();
+      if (desiredIdx !== currentSectionIdx) {
+        beginJumpTo(desiredIdx, performance.now());
+      }
     }
   },
   { passive: true }
@@ -89,7 +250,15 @@ function updateLayoutMetrics() {
   aboutTop = aboutRect.top + window.scrollY;
   aboutHeight = aboutRect.height;
   stageWidth = document.documentElement.clientWidth;
-  stageHeight = Math.ceil(aboutTop + aboutHeight);
+
+  const lastSection = jumpTargets[jumpTargets.length - 1] || aboutSection;
+  const lastRect = lastSection.getBoundingClientRect();
+  const bottomEdge = Math.max(
+    aboutTop + aboutHeight,
+    lastRect.top + window.scrollY + lastRect.height,
+    canvasHeight
+  );
+  stageHeight = Math.ceil(bottomEdge);
 }
 
 function resizeCanvas() {
@@ -120,6 +289,7 @@ function resizeCanvas() {
   girlStage.width = Math.round(stageWidth * devicePixelRatio);
   girlStage.height = Math.round(stageHeight * devicePixelRatio);
   girlContext.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
+  girlContext.clearRect(0, 0, stageWidth, stageHeight);
   lastClearedRect = null;
 }
 
@@ -189,9 +359,9 @@ function clearGirlRegion() {
 }
 
 function markGirlRegion(cx, footY) {
-  const padX = cellSize * 12;
-  const padTop = cellSize * 18;
-  const padBottom = cellSize * 6;
+  const padX = cellSize * 16;
+  const padTop = cellSize * 24;
+  const padBottom = cellSize * 8;
   lastClearedRect = {
     x: Math.max(0, cx - padX),
     y: Math.max(0, footY - padTop),
@@ -201,18 +371,8 @@ function markGirlRegion(cx, footY) {
 }
 
 function getAboutTarget() {
-  const floorY =
-    stageWidth > 760
-      ? Math.max(190, aboutHeight * 0.78)
-      : Math.max(220, aboutHeight - 48);
-  const targetX =
-    stageWidth > 760
-      ? Math.min(stageWidth * 0.84, stageWidth - 84)
-      : stageWidth * 0.78;
-  return {
-    landingFootY: aboutTop + floorY,
-    targetX,
-  };
+  updateLayoutMetrics();
+  return getSectionTarget(aboutSection);
 }
 
 function updateGirlStage(now) {
@@ -225,8 +385,45 @@ function updateGirlStage(now) {
     return;
   }
 
+  // Jump animation between #top, #about, and #work (does not hijack user scroll)
+  if (sectionJumpActive) {
+    clearGirlRegion();
+    const rawT = Math.min(1, (now - sectionJumpStartTime) / SECTION_JUMP_DURATION_MS);
+    const easedT = rawT < 0.5 ? 4 * rawT * rawT * rawT : 1 - Math.pow(-2 * rawT + 2, 3) / 2;
+
+    const currentX = sectionJumpFromX + (sectionJumpToX - sectionJumpFromX) * easedT;
+    const baseY = sectionJumpFromY + (sectionJumpToY - sectionJumpFromY) * easedT;
+    const arcLift = 4 * rawT * (1 - rawT) * Math.max(105, canvasHeight * 0.18);
+    const currentY = baseY - arcLift;
+
+    const frame = rawT < 0.5 ? "jump" : "fall";
+    if (currentSectionIdx > 0) {
+      drawAboutTuft(sectionJumpToX, sectionJumpToY, cellSize);
+    }
+    drawGirlSprite(girlContext, frame, currentX, currentY, cellSize, sectionJumpFlip);
+    markGirlRegion(currentX, currentY);
+
+    if (rawT >= 1) {
+      sectionJumpActive = false;
+    }
+    return;
+  }
+
+  // Keep her planted at the active section's landing point
+  if (hasEnteredSectionJumps && jumpTargets[currentSectionIdx]) {
+    clearGirlRegion();
+    const { landingFootY, targetX } = getSectionTarget(jumpTargets[currentSectionIdx]);
+    if (currentSectionIdx > 0) {
+      drawAboutTuft(targetX, landingFootY, cellSize);
+    }
+    drawGirlSprite(girlContext, "idle", targetX, landingFootY, cellSize, false);
+    markGirlRegion(targetX, landingFootY);
+    return;
+  }
+
   if (clockTime <= CHOREOGRAPHY.walkCenterEnd) return;
 
+  hideHeroSceneGirlOnce();
   clearGirlRegion();
 
   const startX = Math.round(columns * 0.5) * cellSize;
@@ -249,13 +446,12 @@ function updateGirlStage(now) {
   const v0 = -gravity * tPeak;
   const currentFootY = startFootY + v0 * dt + 0.5 * gravity * dt * dt;
 
-  // Trigger synchronized instant-stepped smooth scroll slightly before peak
+  // Trigger synchronized scroll slightly before peak
   if (
     dt >= tPeak * 0.75 &&
     !scrollActive &&
     !scrollDone &&
-    !scrollCancelled &&
-    !userHasScrolled
+    !scrollCancelled
   ) {
     updateLayoutMetrics();
     scrollActive = true;
@@ -271,7 +467,6 @@ function updateGirlStage(now) {
     const sp = Math.min(1, (now - scrollStartTime) / totalScrollDuration);
     const eased = sp < 0.5 ? 4 * sp * sp * sp : 1 - Math.pow(-2 * sp + 2, 3) / 2;
 
-    // Use instant behavior so CSS `scroll-behavior: smooth` never fights our 60fps curve
     window.scrollTo({
       top: scrollStartY + (scrollTargetY - scrollStartY) * eased,
       behavior: "instant",
@@ -280,6 +475,7 @@ function updateGirlStage(now) {
     if (sp >= 1) {
       scrollActive = false;
       scrollDone = true;
+      currentSectionIdx = aboutIndex;
     }
   }
 
@@ -298,10 +494,8 @@ function updateGirlStage(now) {
     return;
   }
 
-  // Phase C: Landing bounce, dust puffs, and walking into About Me
+  // Phase C: Landing bounce, dust puffs, and walking from centre to target in About Me
   const sinceLand = clockTime - landedAt;
-  const crouchHold = 0.15;
-  const walkDuration = 1.2;
 
   if (sinceLand < 0.45) {
     const p = sinceLand / 0.45;
@@ -317,16 +511,16 @@ function updateGirlStage(now) {
     );
   }
 
-  if (sinceLand < crouchHold) {
+  if (sinceLand < CROUCH_HOLD_SEC) {
     drawAboutTuft(startX, landingFootY, cellSize);
     drawGirlSprite(girlContext, "crouch", startX, landingFootY, cellSize, false);
     markGirlRegion(startX, landingFootY);
     return;
   }
 
-  const walkElapsed = sinceLand - crouchHold;
-  if (walkElapsed < walkDuration) {
-    const p = walkElapsed / walkDuration;
+  const walkElapsed = sinceLand - CROUCH_HOLD_SEC;
+  if (walkElapsed < WALK_DURATION_SEC) {
+    const p = walkElapsed / WALK_DURATION_SEC;
     const eased = p * (2 - p);
     const x = startX + (targetX - startX) * eased;
     const frame = Math.floor(clockTime * 7) % 2 === 0 ? "walk1" : "walk2";
@@ -336,7 +530,10 @@ function updateGirlStage(now) {
     return;
   }
 
-  const idleElapsed = walkElapsed - walkDuration;
+  hasEnteredSectionJumps = true;
+  currentSectionIdx = aboutIndex;
+
+  const idleElapsed = walkElapsed - WALK_DURATION_SEC;
   const isWaving = idleElapsed < 1.3 || idleElapsed % 5.5 > 3.6;
   drawAboutTuft(targetX, landingFootY, cellSize);
   drawGirlSprite(
@@ -361,19 +558,18 @@ function animate(now) {
   prevFrameNow = now;
   clockTime += delta;
 
-  // Flush the hero canvas cleanly the moment the girl hands off to #girl-stage
   if (!heroGirlCleared && clockTime > CHOREOGRAPHY.walkCenterEnd) {
     heroGirlCleared = true;
+    hideHeroSceneGirlOnce();
     lastBgDraw = now;
     drawLakeside(delta);
   }
 
-  if (!introShown && clockTime >= CHOREOGRAPHY.crouchEnd + 0.45) {
+  if (!introShown && clockTime >= CHOREOGRAPHY.hopOffEnd) {
     introShown = true;
     intro.classList.add("is-visible");
   }
 
-  // Keep lakeside canvas paused during the smooth scroll & when scrolled off-screen
   const heroVisible = window.scrollY < canvasHeight;
   if (!scrollActive && heroVisible && now - lastBgDraw >= 1000 / bgFps) {
     const bgDelta = Math.min((now - lastBgDraw) / 1000, 0.1);
@@ -396,6 +592,7 @@ resizeCanvas();
 
 if (reduceMotion) {
   clockTime = 8;
+  hideHeroSceneGirlOnce();
   drawLakeside(0);
   intro.classList.add("is-visible");
   updateGirlStage(performance.now());

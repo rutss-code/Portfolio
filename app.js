@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
+const projects = require("./models/project");
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.get("/", (_req, res) => {
   res.render("home", {
     name: "Rutuja Gujar",
     role: "Full-stack developer building MERN apps and IoT projects.",
+    projects,
   });
 });
 
