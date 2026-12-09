@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#071d1d">
     <title><%= name %> | Portfolio</title>
     <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/pixel-cards.css">
+    <link rel="stylesheet" href="/css/orbit-stack.css">
   </head>
 
   <body>
@@ -32,11 +32,10 @@
       </section>
     </main>
 
-<section id="about" class="portfolio-section">
+    <section id="about" class="portfolio-section">
       <div class="about-section">
         <!-- HERO -->
         <div class="about-hero">
-
           <div class="about-lanyard">
             <div id="lanyard-root"></div>
           </div>
@@ -173,24 +172,58 @@
     </section>
 
     <section id="work" class="portfolio-section portfolio-section--dark">
-  <p class="eyebrow">Selected work</p>
-  <h2>My projects.</h2>
+      <div class="work-bg" aria-hidden="true">
+        <div id="work-bg-root"></div>
+      </div>
 
-  <div class="projects-grid">
-    <% projects.forEach((project, index) => { %>
-      <article class="project-card">
-        <span class="project-card__number"><%= String(index + 1).padStart(2, '0') %></span>
-        <h3 class="project-card__title"><%= project.title %></h3>
-        <p class="project-card__text"><%= project.description %></p>
-        <p class="project-card__impact"><strong>Impact</strong><%= project.impact %></p>
-        <div class="project-card__links">
-          <a href="<%= project.live %>" target="_blank" rel="noopener noreferrer">Live demo</a>
-          <a href="<%= project.github %>" target="_blank" rel="noopener noreferrer">GitHub</a>
-        </div>
-      </article>
-    <% }) %>
-  </div>
-</section>
+      <p class="eyebrow">Selected work</p>
+      <h2>My projects.</h2>
+
+      <p class="orbit-now">
+        Currently viewing
+        <strong id="orbit-current" aria-live="polite"><%= projects[0] ? projects[0].title : '' %></strong>
+      </p>
+
+      <div class="orbit-stack" id="orbit-stack" tabindex="0" aria-roledescription="carousel" aria-label="Projects">
+        <% projects.forEach((project, index) => { %>
+          <article class="orbit-card" data-title="<%= project.title %>" style="--accent: <%= project.accent || ['#78dcca', '#f8d66d', '#f3f1ea'][index % 3] %>">
+            <div class="orbit-card__panel">
+              <% if (project.image) { %>
+                <img class="orbit-card__img" src="<%= project.image %>" alt="<%= project.imageAlt || project.title %>" loading="lazy">
+              <% } %>
+
+              <a class="orbit-card__open" href="<%= project.live %>" target="_blank" rel="noopener noreferrer" aria-label="Open live demo of <%= project.title %>">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 17 17 7M8 7h9v9" />
+                </svg>
+              </a>
+
+              <% if (project.stat) { %>
+                <span class="orbit-card__chip"><%= project.stat %></span>
+              <% } %>
+            </div>
+
+            <div class="orbit-card__body">
+              <p class="orbit-card__label"><%= project.category || 'Project' %></p>
+              <h3><%= project.title %></h3>
+              <p class="orbit-card__text"><%= project.description %></p>
+              <p class="orbit-card__impact"><strong>Impact</strong><%= project.impact %></p>
+
+              <div class="orbit-card__footer">
+                <a href="<%= project.github %>" target="_blank" rel="noopener noreferrer">GitHub</a>
+                <a href="<%= project.live %>" target="_blank" rel="noopener noreferrer">Live demo</a>
+              </div>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+
+      <div class="orbit-controls">
+        <button type="button" class="orbit-btn" data-dir="-1" aria-label="Previous project">&larr;</button>
+        <div class="orbit-dots" id="orbit-dots"></div>
+        <button type="button" class="orbit-btn" data-dir="1" aria-label="Next project">&rarr;</button>
+      </div>
+    </section>
 
     <section id="experience" class="portfolio-section">
       <p class="eyebrow">Experience</p>
@@ -233,17 +266,20 @@
     </section>
 
     <canvas id="girl-stage" aria-hidden="true"></canvas>
+
     <script type="importmap">
-{
-  "imports": {
-    "react": "https://esm.sh/react@19.0.0",
-    "react-dom/client": "https://esm.sh/react-dom@19.0.0/client?deps=react@19.0.0",
-    "three": "https://esm.sh/three@0.170.0"
-  }
-}
-</script>
-<script type="module" src="/js/lanyard-init.js"></script>
-    <script src="/js/pixel-cards.js"></script>
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.0.0",
+          "react-dom/client": "https://esm.sh/react-dom@19.0.0/client?deps=react@19.0.0",
+          "three": "https://esm.sh/three@0.170.0"
+        }
+      }
+    </script>
+
+    <script type="module" src="/js/lanyard-init.js"></script>
+    <script type="module" src="/js/letter-glitch.js"></script>
+    <script src="/js/orbit-stack.js"></script>
     <script src="/js/decrypted-text.js"></script>
     <script type="module" src="/js/script.js"></script>
   </body>

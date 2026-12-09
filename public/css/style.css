@@ -192,7 +192,7 @@ body {
    4. ABOUT SECTION & 3D LANYARD (#about)
    ========================================================================== */
 
-#about {
+#about.portfolio-section {
   --about-pad-top: clamp(3.5rem, 6.5vw, 5.5rem);
   position: relative;
   min-height: auto;
@@ -200,12 +200,8 @@ body {
   background: #1b4a42;
 }
 
-#about > * {
+#about .about-section {
   position: relative;
-  z-index: 2;
-}
-
-.about-section {
   width: 100%;
   color: var(--cream);
 }
@@ -505,7 +501,7 @@ body {
    ========================================================================== */
 
 @media (max-width: 900px) {
-  #about {
+  #about.portfolio-section {
     --about-pad-top: 3.5rem;
     padding: var(--about-pad-top) 6% 4.5rem;
   }
@@ -561,7 +557,7 @@ body {
     padding: 3rem 6% 4rem;
   }
 
-  #about {
+  #about.portfolio-section {
     --about-pad-top: 3rem;
     padding: var(--about-pad-top) 6% 4rem;
   }
@@ -573,7 +569,7 @@ body {
 }
 
 @media (max-width: 550px) {
-  #about {
+  #about.portfolio-section {
     --about-pad-top: 2.75rem;
     padding: var(--about-pad-top) 6% 3.75rem;
   }
@@ -600,4 +596,48 @@ body {
   .tech-item {
     grid-template-columns: 114px 1fr;
   }
+}
+
+
+/* ==========================================================================
+   8. WORK SECTION BACKGROUND & LETTER GLITCH EFFECT
+   ========================================================================== */
+
+#work.portfolio-section--dark {
+  position: relative;
+  isolation: isolate;
+  background: #000000;
+}
+
+.work-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+#work-bg-root {
+  width: 100%;
+  height: 100%;
+}
+
+.letter-glitch {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.letter-glitch-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#work.portfolio-section--dark > :not(.work-bg) {
+  position: relative;
+  z-index: 1;
 }
