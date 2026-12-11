@@ -1,30 +1,57 @@
-# Rutuja Gujar — Portfolio
+# Rutuja Gujar | Portfolio
 
-A personal portfolio website showcasing my projects, technical skills, education, and experience through an interactive interface with custom animations, pixel-art environments, and 3D elements.
+A personal portfolio website showcasing my projects, technical skills, education, and experience through an interactive interface featuring pixel-art environments, custom animations, and 3D elements.
 
-**Live Demo:** https://portfolio-blue-alpha-zo58qg63tu.vercel.app
+**Live Website:** [View Portfolio](https://portfolio-blue-alpha-zo58qg63tu.vercel.app)
+
+---
 
 ## Features
 
-- **Hero:** Full-screen pixel-art lakeside environment with a custom animated character and scroll-based interactions.
-- **About:** Interactive 3D ID card, animated night-skyline background, scroll-triggered text reveals, education, skills, and guiding principles.
-- **Projects:** Interactive project carousel with animated card transitions and WebGL-based background effects.
-- **Experience:** Timeline and role-based cards highlighting technical contributions.
-- **Contact:** Interactive pixel-art environment with animated text and links to professional profiles.
-- **Accessibility:** Respects system-level reduced-motion preferences.
+### 1. Hero Section
+- Full-screen pixel-art lakeside environment.
+- Animated pixel character with scroll-based movement.
+- Custom Canvas rendering for backgrounds and character animations.
+
+### 2. About Section
+- Pixel-art night skyline with animated clouds, lanterns, embers, and water reflections.
+- Interactive 3D ID card with physics-based movement.
+- Scroll-triggered text reveals and section transitions.
+- Education, academic performance, technical skills, and guiding principles.
+
+### 3. Projects Section
+- WebGL2-powered animated background.
+- Interactive project carousel with rotating, fanned-out cards.
+- Navigation through arrow buttons and indicator dots.
+
+### 4. Experience Section
+- Timeline-based layout highlighting professional experience and contributions.
+
+### 5. Contact Section
+- Interactive pixel-art room environment.
+- Animated text reveal effects.
+- Direct links to GitHub, LinkedIn, and email.
+
+### 6. Accessibility
+- Supports `prefers-reduced-motion` for users who prefer reduced animations.
+
+---
 
 ## Tech Stack
 
-| Category | Technologies |
-|---|---|
-| Backend | Node.js, Express.js 5, EJS |
-| Database | MongoDB, Mongoose |
-| Frontend | HTML, CSS, JavaScript (ES Modules) |
-| Animation | GSAP, ScrollTrigger |
-| Graphics | HTML5 Canvas, WebGL2 |
-| 3D Rendering | Three.js |
-| UI Components | React 19 |
-| Development | Nodemon |
+**Backend:** Node.js, Express.js 5, EJS
+
+**Database:** MongoDB, Mongoose
+
+**Frontend:** HTML, CSS, JavaScript (ES Modules), React 19
+
+**Animation:** GSAP 3, ScrollTrigger
+
+**Graphics & Rendering:** HTML5 Canvas, WebGL2, Three.js
+
+**Development Tools:** Nodemon, Git, GitHub
+
+---
 
 ## Project Structure
 
@@ -58,6 +85,8 @@ Portfolio/
         └── decrypted-text.js
 ```
 
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -65,7 +94,7 @@ Portfolio/
 - Node.js v18 or later
 - npm
 - MongoDB
-- Internet connection for CDN-hosted frontend libraries
+- Internet connection for CDN-hosted libraries
 
 ### Installation
 
@@ -84,7 +113,7 @@ npm install
 
 **3. Start MongoDB**
 
-Configure MongoDB at:
+Ensure MongoDB is running at:
 
 ```text
 mongodb://127.0.0.1:27017/portfolio
@@ -96,30 +125,31 @@ mongodb://127.0.0.1:27017/portfolio
 npm run dev
 ```
 
-Alternatively:
+Alternatively, run:
 
 ```bash
 node app.js
 ```
 
-**5. Open the application**
+**5. Open in your browser**
 
-```text
-http://localhost:8080
-```
+Visit `http://localhost:8080`.
+
+---
 
 ## Implementation Highlights
 
-- Custom Canvas-based rendering for pixel-art environments and character animations.
-- GSAP ScrollTrigger for scroll-based animation choreography and transitions.
-- Three.js-based 3D ID card with physics simulation.
-- WebGL2-based animated background effects.
-- Modular JavaScript architecture with separate rendering and interaction engines.
-- Server-rendered pages using Express.js and EJS.
+- Custom JavaScript rendering engines for pixel-art environments.
+- GSAP ScrollTrigger for scroll-based animation sequences.
+- Three.js for interactive 3D elements and physics simulation.
+- WebGL2 for custom background effects.
+- Modular JavaScript architecture with separate rendering and interaction modules.
+- Express.js and EJS for server-side rendering.
+
+---
 
 ## Author
 
 **Rutuja Gujar**
 
-- GitHub: https://github.com/rutss-code
-- LinkedIn: https://linkedin.com/in/rutuja-gujar-168771306
+[GitHub](https://github.com/rutss-code) | [LinkedIn](https://linkedin.com/in/rutuja-gujar-168771306)
