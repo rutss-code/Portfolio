@@ -189,7 +189,7 @@ body {
 
 
 /* ==========================================================================
-   4. ABOUT SECTION & 3D LANYARD (#about)
+   4. ABOUT SECTION v2 (#about) — hero, stat tiles, bento cards
    ========================================================================== */
 
 #about.portfolio-section {
@@ -198,6 +198,19 @@ body {
   min-height: auto;
   padding: var(--about-pad-top) 7% clamp(5rem, 8vw, 6.5rem);
   background: #1b4a42;
+  overflow: hidden;
+}
+
+/* faint dot grid for depth */
+#about.portfolio-section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(245, 211, 101, 0.12) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  mask-image: linear-gradient(to bottom, #000, transparent 70%);
+  pointer-events: none;
 }
 
 #about .about-section {
@@ -206,16 +219,44 @@ body {
   color: var(--cream);
 }
 
-/* Top row of About: 3D Lanyard on left, Bio Intro on right */
+/* ---------- Soft, legible highlight marker ---------- */
+#about mark {
+  position: relative;
+  display: inline;
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  background: rgba(245, 211, 101, 0.22);
+  box-shadow: inset 0 -2px 0 rgba(245, 211, 101, 0.72);
+  color: var(--cream);
+  font-weight: 700;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-color 350ms ease, box-shadow 350ms ease, color 350ms ease;
+}
+
+#about .is-in mark,
+#about .ab-intro mark {
+  background: rgba(245, 211, 101, 0.25);
+  box-shadow: inset 0 -2px 0 rgba(245, 211, 101, 0.85);
+  color: #fff9db;
+}
+
+#about p mark {
+  padding: 0.04em 0.26em;
+  background: rgba(245, 211, 101, 0.16);
+  box-shadow: inset 0 -1.5px 0 rgba(245, 211, 101, 0.65);
+}
+
+/* ---------- Hero row: 3D lanyard + intro ---------- */
 .about-hero {
   display: grid;
   grid-template-columns: minmax(250px, 340px) 1fr;
   gap: 36px;
   align-items: center;
-  margin-bottom: 12px;
+  margin-bottom: 36px;
 }
 
-/* Lanyard canvas container */
+/* Lanyard canvas container (keep: used by Lanyard.js) */
 .lanyard {
   position: relative;
   width: 100%;
@@ -235,170 +276,388 @@ body {
 }
 
 .about-lanyard {
+  position: relative;
+  z-index: 2;
   width: 100%;
   height: clamp(320px, 35vw, 390px);
   margin-top: calc(-1 * var(--about-pad-top));
   margin-bottom: -24px;
 }
 
-/* Bio intro text block beside lanyard */
-.about-intro {
-  border-left: 2px solid var(--yellow);
-  padding: 6px 0 6px 22px;
+.ab-intro {
+  border-left: 3px solid var(--yellow);
+  padding: 4px 0 4px 26px;
 }
 
-.about-intro p {
-  color: #e0e9d7;
-  font-size: clamp(0.98rem, 1.22vw, 1.15rem);
-  line-height: 1.7;
-  margin: 0 0 12px;
-}
-
-.about-intro p:last-child {
-  margin-bottom: 0;
-}
-
-/* Two-column body: Left = Education, CGPA, Tech Stack | Right = 4 Defining Points */
-.about-content {
-  display: grid;
-  grid-template-columns: 0.92fr 1.08fr;
-  gap: 44px;
-  align-items: start;
-  border-top: 1px solid rgba(88, 139, 112, 0.45);
-  padding-top: 28px;
-}
-
-
-/* --------------------------------------------------------------------------
-   4A. ABOUT LEFT COLUMN (Education, Academics, Tech Stack)
-   -------------------------------------------------------------------------- */
-
-.about-block {
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid rgba(88, 139, 112, 0.35);
-}
-
-.about-block h4,
-.about-tech h4 {
-  color: var(--yellow);
-  font-size: 0.85rem;
-  font-weight: 700;
-  letter-spacing: 2px;
-  margin: 0 0 8px;
-}
-
-.about-block h3 {
-  font-size: clamp(1.18rem, 1.5vw, 1.45rem);
-  margin: 0 0 4px;
+#about .ab-title {
+  max-width: 22ch;
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(1.8rem, 3.6vw, 3.1rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
   color: var(--cream);
 }
 
-.about-block p {
+.ab-intro > p:not(.eyebrow) {
+  max-width: 62ch;
+  margin: 0 0 1.4rem;
+  color: #e0e9d7;
+  font-size: clamp(0.98rem, 1.2vw, 1.12rem);
+  line-height: 1.75;
+}
+
+/* ---------- Stat tiles ---------- */
+.ab-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.ab-stat {
+  min-width: 140px;
+  padding: 12px 16px;
+  border: 2px solid var(--border-accent);
+  background: #215e50;
+  box-shadow: 5px 5px var(--shadow-dark);
+}
+
+.ab-stat strong {
+  display: block;
+  color: var(--yellow);
+  font-size: clamp(1.3rem, 2vw, 1.8rem);
+  line-height: 1.1;
+}
+
+.ab-stat span {
   color: var(--text-soft);
-  font-size: clamp(0.94rem, 1.12vw, 1.05rem);
-  margin: 0;
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Bento grid ---------- */
+.ab-bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.ab-span-3  { grid-column: span 3; }
+.ab-span-4  { grid-column: span 4; }
+.ab-span-5  { grid-column: span 5; }
+.ab-span-7  { grid-column: span 7; }
+.ab-span-8  { grid-column: span 8; }
+.ab-span-12 { grid-column: span 12; }
+
+.ab-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.5rem;
+  border: 2px solid var(--border-accent);
+  background: #215e50;
+  box-shadow: 8px 8px var(--shadow-dark);
+  transition: transform 220ms ease, box-shadow 220ms ease;
+}
+
+/* cursor spotlight (position set by about.js) */
+.ab-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgba(245, 211, 101, 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 250ms ease;
+  pointer-events: none;
+}
+
+.ab-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 11px 11px var(--shadow-dark);
+}
+
+.ab-card:hover::after {
+  opacity: 1;
+}
+
+.ab-card__label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 1rem;
+  color: var(--yellow);
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ab-card__title {
+  margin: 0 0 4px;
+  color: var(--cream);
+  font-size: clamp(1.25rem, 1.8vw, 1.6rem);
+  font-weight: 700;
+}
+
+.ab-card__meta {
+  margin: 0 0 1rem;
+  color: var(--text-soft);
+  font-size: 0.98rem;
   line-height: 1.55;
 }
 
-.about-block h2 {
-  font-size: clamp(1.25rem, 1.6vw, 1.55rem);
-  margin: 0 0 10px;
-  color: var(--cream);
-}
-
-.about-block h2 span {
-  font-size: clamp(2rem, 2.8vw, 2.7rem);
-  color: var(--yellow);
-}
-
-.semester {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px 18px;
-}
-
-.semester p {
-  font-size: clamp(0.92rem, 1.08vw, 1.02rem);
-  color: var(--text-soft);
-}
-
-.semester strong {
-  color: var(--yellow);
-  margin-left: 6px;
-}
-
-.about-tech {
-  padding-top: 4px;
-}
-
-.tech-item {
-  display: grid;
-  grid-template-columns: 138px 1fr;
-  gap: 12px;
-  margin-bottom: 10px;
-  align-items: start;
-}
-
-.tech-item span {
-  color: var(--yellow);
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-}
-
-.tech-item p {
-  color: #e0e9d7;
-  font-size: clamp(0.94rem, 1.08vw, 1.04rem);
-  margin: 0;
-  line-height: 1.45;
-}
-
-
-/* --------------------------------------------------------------------------
-   4B. ABOUT RIGHT COLUMN ("Four Things That Define Me")
-   -------------------------------------------------------------------------- */
-
-.about-right {
-  border-left: 1px solid var(--yellow);
-  padding-left: 28px;
-}
-
-.about-right .eyebrow {
-  margin-bottom: 20px;
-  font-size: 0.88rem;
-}
-
-.about-point {
-  display: grid;
-  grid-template-columns: 56px 1fr;
-  gap: 14px;
-  margin-bottom: 24px;
-}
-
-.about-point:last-child {
-  margin-bottom: 0;
-}
-
-.point-number {
-  color: var(--yellow);
-  font-size: clamp(1.8rem, 2.4vw, 2.35rem);
+.ab-pill {
+  display: inline-block;
+  padding: 4px 12px;
+  color: #183c37;
+  background: var(--yellow);
+  box-shadow: 3px 3px var(--shadow-warm);
+  font-size: 0.8rem;
   font-weight: 900;
+}
+
+/* ---------- Academics ---------- */
+.ab-grades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 28px;
+  margin-bottom: 0.5rem;
+}
+
+.ab-cgpa {
+  margin: 0;
   line-height: 1;
 }
 
-.about-point h3 {
-  color: var(--cream);
-  font-size: clamp(1.02rem, 1.28vw, 1.25rem);
-  letter-spacing: 0.5px;
-  margin: 0 0 6px;
+.ab-cgpa__num {
+  color: var(--yellow);
+  font-size: clamp(3.4rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.06em;
 }
 
-.about-point p {
-  color: var(--text-muted);
-  font-size: clamp(0.95rem, 1.12vw, 1.06rem);
-  line-height: 1.62;
+.ab-cgpa small {
+  margin-left: 8px;
+  color: var(--cream);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ab-bars {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  gap: 12px;
+  height: 130px;
+  min-width: 200px;
+}
+
+.ab-bar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  height: 100%;
+  padding-top: 22px;
+}
+
+.ab-bar i {
+  display: block;
+  width: 100%;
+  height: calc((var(--v) - 7) / 3 * 100%); /* scale 7 → 10 */
+  background: var(--green-light);
+  border: 2px solid var(--border-accent);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 900ms cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--n, 0) * 120ms + 300ms);
+}
+
+.ab-bar:nth-child(1) { --n: 0; }
+.ab-bar:nth-child(2) { --n: 1; }
+.ab-bar:nth-child(3) { --n: 2; }
+.ab-bar:nth-child(4) { --n: 3; }
+
+/* 9+ semesters highlighted */
+.ab-bar:nth-child(n+3) i {
+  background: var(--yellow);
+  border-color: #fff1a8;
+}
+
+.ab-bar b {
+  position: absolute;
+  top: 0;
+  color: var(--yellow);
+  font-size: 0.78rem;
+}
+
+.ab-bar span {
+  margin-top: 6px;
+  color: var(--text-soft);
+  font-size: 0.72rem;
+}
+
+.is-in .ab-bar i {
+  transform: scaleY(1);
+}
+
+/* ---------- Tech stack ---------- */
+.ab-stack {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 28px;
+}
+
+.ab-stack__row span {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ab-stack ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-stack li {
+  padding: 5px 11px;
+  color: var(--cream);
+  font-size: 0.9rem;
+  font-weight: 700;
+  background: rgba(10, 47, 43, 0.55);
+  border: 1px solid var(--border-accent);
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.ab-stack li:hover {
+  color: #183c37;
+  background: var(--yellow);
+  transform: translateY(-2px);
+}
+
+/* ---------- Now exploring ---------- */
+.ab-card--accent {
+  background: #1a4f44;
+  border-color: var(--yellow);
+}
+
+.ab-live {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #7dff9a;
+  box-shadow: 0 0 0 0 rgba(125, 255, 154, 0.6);
+  animation: ab-pulse 2s infinite;
+}
+
+@keyframes ab-pulse {
+  70%  { box-shadow: 0 0 0 9px rgba(125, 255, 154, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(125, 255, 154, 0); }
+}
+
+.ab-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ab-list li {
+  display: grid;
+  gap: 2px;
+  padding-left: 12px;
+  border-left: 2px solid var(--yellow);
+}
+
+.ab-list strong {
+  color: var(--cream);
+  font-size: 1.02rem;
+}
+
+.ab-list span {
+  color: var(--text-soft);
+  font-size: 0.88rem;
+}
+
+/* ---------- What defines me ---------- */
+#about .ab-heading {
+  margin: 1.2rem 0 -4px;
+  color: var(--cream);
+  font-size: clamp(1.4rem, 2.2vw, 2rem);
+}
+
+.ab-trait p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.ab-trait h4 {
+  margin: 0.9rem 0 0.5rem;
+  color: var(--cream);
+  font-size: 1.08rem;
+}
+
+.ab-icon {
+  width: 46px;
+  height: 46px;
+  padding: 10px;
+  fill: none;
+  stroke: #183c37;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  background: var(--yellow);
+  box-shadow: 4px 4px var(--shadow-warm);
+  transition: transform 300ms ease;
+}
+
+.ab-trait:hover .ab-icon {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+/* ---------- Entrance reveal (needs .js on <html>, added by about.js) ---------- */
+.js .ab-reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 700ms ease, transform 700ms cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--i, 0) * 90ms);
+}
+
+.js .ab-reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* hover must respond instantly once revealed */
+.js .ab-card.ab-reveal.is-in {
+  transition: opacity 700ms ease, transform 220ms ease, box-shadow 220ms ease;
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .ab-reveal,
+  .ab-bar i,
+  #about mark {
+    transition: none;
+  }
+
+  .js .ab-reveal { opacity: 1; transform: none; }
+  .ab-bar i { transform: none; }
+  #about mark {
+    background: rgba(245, 211, 101, 0.22);
+    box-shadow: inset 0 -2px 0 rgba(245, 211, 101, 0.72);
+  }
+  .ab-live { animation: none; }
 }
 
 
@@ -500,20 +759,25 @@ body {
    7. RESPONSIVE BREAKPOINTS (TABLET & MOBILE)
    ========================================================================== */
 
+@media (max-width: 1100px) {
+  .ab-span-3 { grid-column: span 6; }
+
+  .ab-span-4,
+  .ab-span-5,
+  .ab-span-7,
+  .ab-span-8 { grid-column: span 12; }
+}
+
 @media (max-width: 900px) {
   #about.portfolio-section {
     --about-pad-top: 3.5rem;
     padding: var(--about-pad-top) 6% 4.5rem;
   }
 
-  .about-hero,
-  .about-content {
-    grid-template-columns: 1fr;
-  }
-
   .about-hero {
+    grid-template-columns: 1fr;
     gap: 0;
-    margin-bottom: 20px;
+    margin-bottom: 28px;
   }
 
   .about-lanyard {
@@ -523,16 +787,8 @@ body {
     margin-bottom: -18px;
   }
 
-  .about-content {
-    gap: 28px;
-    padding-top: 24px;
-  }
-
-  .about-right {
-    border-left: none;
-    border-top: 1px solid rgba(88, 139, 112, 0.45);
-    padding-left: 0;
-    padding-top: 24px;
+  .ab-intro {
+    margin-top: 28px;
   }
 }
 
@@ -568,6 +824,22 @@ body {
   }
 }
 
+@media (max-width: 600px) {
+  .ab-span-3 { grid-column: span 12; }
+
+  .ab-stack {
+    grid-template-columns: 1fr;
+  }
+
+  .ab-intro {
+    padding-left: 16px;
+  }
+
+  .ab-stat {
+    flex: 1 1 130px;
+  }
+}
+
 @media (max-width: 550px) {
   #about.portfolio-section {
     --about-pad-top: 2.75rem;
@@ -578,23 +850,6 @@ body {
     max-width: 270px;
     height: 235px;
     margin-bottom: -16px;
-  }
-
-  .about-intro {
-    padding-left: 14px;
-  }
-
-  .about-intro p {
-    font-size: 0.95rem;
-  }
-
-  .about-point {
-    grid-template-columns: 44px 1fr;
-    gap: 12px;
-  }
-
-  .tech-item {
-    grid-template-columns: 114px 1fr;
   }
 }
 
@@ -640,4 +895,37 @@ body {
 #work.portfolio-section--dark > :not(.work-bg) {
   position: relative;
   z-index: 1;
+}
+
+.experience-card {
+  --chart-line-primary: #6fa85b;
+  --chart-grid: rgba(255, 255, 255, 0.14);
+}
+
+.experience-chart {
+  width: 100%;
+  min-height: 220px;
+  margin: 1rem 0;
+}
+
+/* footer */
+.starry-footer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* same thin pixel-grid look as your hero */
+.starry-footer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(0,0,0,.28) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0,0,0,.28) 1px, transparent 1px);
+  background-size: var(--cell, 8px) var(--cell, 8px);
 }

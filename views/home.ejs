@@ -32,144 +32,146 @@
       </section>
     </main>
 
+    <!-- ======================= ABOUT (redesigned) ======================= -->
     <section id="about" class="portfolio-section">
       <div class="about-section">
-        <!-- HERO -->
+
+        <!-- HERO: lanyard + intro + stats -->
         <div class="about-hero">
           <div class="about-lanyard">
             <div id="lanyard-root"></div>
           </div>
 
-          <div class="about-intro">
+          <div class="ab-intro ab-reveal">
+            <p class="eyebrow">About me</p>
+            <h2 class="ab-title">
+              I build <mark>full-stack apps</mark> and connect them to the
+              <mark>real world</mark>.
+            </h2>
             <p>
-              I'm a Third-Year Computer Engineering student
-              passionate about building full-stack applications
-              and understanding how systems work under the hood.
+              Third-year Computer Engineering student who enjoys understanding
+              <mark>how systems work under the hood</mark>, from the React frontend
+              to the database, down to the <mark>ESP32 sensor</mark> feeding it data.
             </p>
-            <p>
-              I enjoy connecting hardware and software,
-              developing practical solutions, and exploring
-              technologies that power modern applications.
-            </p>
+
+            <div class="ab-stats">
+              <div class="ab-stat">
+                <strong data-count="8.8" data-decimals="1">8.8</strong>
+                <span>CGPA</span>
+              </div>
+              <div class="ab-stat">
+                <strong data-count="2" data-decimals="0">2</strong>
+                <span>Hackathon podiums</span>
+              </div>
+              <div class="ab-stat">
+                <strong>MERN + IoT</strong>
+                <span>Core stack</span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- MAIN CONTENT -->
-        <div class="about-content">
-          <!-- LEFT COLUMN -->
-          <div class="about-left">
-            <!-- EDUCATION -->
-            <div class="about-block">
-              <h4>EDUCATION</h4>
-              <h3>B.E. Computer Engineering</h3>
-              <p>Third Year | Mumbai University</p>
-            </div>
+        <!-- BENTO GRID -->
+        <div class="ab-bento">
 
-            <!-- ACADEMICS -->
-            <div class="about-block">
-              <h4>ACADEMIC PERFORMANCE</h4>
-              <h2>CGPA <span>8.8</span></h2>
-              <div class="semester">
-                <p>SEM 01 <strong>8.32</strong></p>
-                <p>SEM 02 <strong>8.79</strong></p>
-                <p>SEM 03 <strong>9.09</strong></p>
-                <p>SEM 04 <strong>9.00</strong></p>
+          <!-- Education -->
+          <article class="ab-card ab-reveal ab-span-5">
+            <h3 class="ab-card__label">Education</h3>
+            <p class="ab-card__title">B.E. Computer Engineering</p>
+            <p class="ab-card__meta">Third Year · Mumbai University</p>
+            <span class="ab-pill">2024 – 2028</span>
+          </article>
+
+          <!-- Academics -->
+          <article class="ab-card ab-reveal ab-span-7">
+            <h3 class="ab-card__label">Academic performance</h3>
+            <div class="ab-grades">
+              <p class="ab-cgpa">
+                <span class="ab-cgpa__num" data-count="8.8" data-decimals="1">8.8</span>
+                <small>CGPA</small>
+              </p>
+              <div class="ab-bars" role="img" aria-label="Semester grades: 8.32, 8.79, 9.09, 9.00">
+                <div class="ab-bar" style="--v: 8.32"><i></i><b>8.32</b><span>S1</span></div>
+                <div class="ab-bar" style="--v: 8.79"><i></i><b>8.79</b><span>S2</span></div>
+                <div class="ab-bar" style="--v: 9.09"><i></i><b>9.09</b><span>S3</span></div>
+                <div class="ab-bar" style="--v: 9.00"><i></i><b>9.00</b><span>S4</span></div>
               </div>
             </div>
+            <p class="ab-card__meta">Steady upward trend, <mark>9+ in the last two semesters</mark>.</p>
+          </article>
 
-            <!-- TECH STACK -->
-            <div class="about-tech">
-              <h4>TECH STACK</h4>
-
-              <div class="tech-item">
-                <span>LANGUAGES</span>
-                <p>Java, JavaScript, Python</p>
+          <!-- Tech stack -->
+          <article class="ab-card ab-reveal ab-span-8">
+            <h3 class="ab-card__label">Tech stack</h3>
+            <div class="ab-stack">
+              <div class="ab-stack__row">
+                <span>Languages</span>
+                <ul><li>Java</li><li>JavaScript</li><li>Python</li></ul>
               </div>
-
-              <div class="tech-item">
-                <span>FRONTEND</span>
-                <p>HTML, CSS, React</p>
+              <div class="ab-stack__row">
+                <span>Frontend</span>
+                <ul><li>HTML</li><li>CSS</li><li>React</li></ul>
               </div>
-
-              <div class="tech-item">
-                <span>BACKEND</span>
-                <p>Node.js, Express.js</p>
+              <div class="ab-stack__row">
+                <span>Backend</span>
+                <ul><li>Node.js</li><li>Express.js</li></ul>
               </div>
-
-              <div class="tech-item">
-                <span>DATABASES</span>
-                <p>MongoDB, SQL</p>
+              <div class="ab-stack__row">
+                <span>Databases</span>
+                <ul><li>MongoDB</li><li>SQL</li></ul>
               </div>
-
-              <div class="tech-item">
-                <span>IoT & EMBEDDED</span>
-                <p>ESP32, Arduino, Sensors</p>
+              <div class="ab-stack__row">
+                <span>IoT &amp; Embedded</span>
+                <ul><li>ESP32</li><li>Arduino</li><li>Sensors</li></ul>
               </div>
-
-              <div class="tech-item">
-                <span>AI / ML</span>
-                <p>Currently Exploring</p>
-              </div>
-
-              <div class="tech-item">
-                <span>DEVOPS</span>
-                <p>Docker</p>
-              </div>
-
-              <div class="tech-item">
-                <span>LEARNING</span>
-                <p>CI/CD, Kubernetes</p>
+              <div class="ab-stack__row">
+                <span>DevOps</span>
+                <ul><li>Docker</li></ul>
               </div>
             </div>
-          </div>
+          </article>
 
-          <!-- RIGHT COLUMN -->
-          <div class="about-right">
-            <p class="eyebrow">FOUR THINGS THAT DEFINE ME</p>
+          <!-- Currently exploring -->
+          <article class="ab-card ab-card--accent ab-reveal ab-span-4">
+            <h3 class="ab-card__label"><i class="ab-live" aria-hidden="true"></i> Now exploring</h3>
+            <ul class="ab-list">
+              <li><strong>AI / ML</strong><span>Learning the fundamentals</span></li>
+              <li><strong>CI/CD</strong><span>Automating build &amp; deploy</span></li>
+              <li><strong>Kubernetes</strong><span>Next after Docker</span></li>
+            </ul>
+          </article>
 
-            <div class="about-point">
-              <span class="point-number">01</span>
-              <div>
-                <h3>HARDWARE MEETS SOFTWARE</h3>
-                <p>
-                  I enjoy working with both hardware and software, from experimenting with microcontrollers and sensors to connecting them with applications that solve real-world problems.
-                </p>
-              </div>
-            </div>
+          <!-- What defines me -->
+          <h3 class="ab-heading ab-reveal ab-span-12">What defines me</h3>
 
-            <div class="about-point">
-              <span class="point-number">02</span>
-              <div>
-                <h3>BUILDING END TO END</h3>
-                <p>
-                  I like understanding how different parts of an application come together, from designing the frontend to developing backend logic and working with databases.
-                </p>
-              </div>
-            </div>
+          <article class="ab-card ab-trait ab-reveal ab-span-3">
+            <svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.5"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></svg>
+            <h4>Hardware meets software</h4>
+            <p>I connect <mark>microcontrollers and sensors</mark> to apps that solve <mark>real-world problems</mark>.</p>
+          </article>
 
-            <div class="about-point">
-              <span class="point-number">03</span>
-              <div>
-                <h3>ALL IN, WHEN IT MATTERS</h3>
-                <p>
-                  I believe in giving a task my complete effort. I enjoy taking ownership, figuring things out, working through challenges and staying committed until I have something meaningful to show for it.
-                </p>
-              </div>
-            </div>
+          <article class="ab-card ab-trait ab-reveal ab-span-3">
+            <svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
+            <h4>Building end to end</h4>
+            <p>From <mark>frontend design</mark> to <mark>backend logic</mark> and databases, I like seeing the whole picture.</p>
+          </article>
 
-            <div class="about-point">
-              <span class="point-number">04</span>
-              <div>
-                <h3>ALWAYS LOOKING AHEAD</h3>
-                <p>
-                  I'm curious about emerging technologies and constantly looking to expand my skills. AI/ML is an area I want to explore further, along with modern development tools and technologies.
-                </p>
-              </div>
-            </div>
-          </div>
+          <article class="ab-card ab-trait ab-reveal ab-span-3">
+            <svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+            <h4>All in, when it matters</h4>
+            <p>I take <mark>ownership</mark> and stay committed until there is something <mark>meaningful to show</mark>.</p>
+          </article>
+
+          <article class="ab-card ab-trait ab-reveal ab-span-3">
+            <svg class="ab-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>
+            <h4>Always looking ahead</h4>
+            <p>Curious about <mark>emerging tech</mark>, with <mark>AI/ML</mark> next on my list to explore.</p>
+          </article>
+
         </div>
       </div>
     </section>
+    <!-- ===================== END ABOUT ===================== -->
 
     <section id="work" class="portfolio-section portfolio-section--dark">
       <div class="work-bg" aria-hidden="true">
@@ -226,16 +228,13 @@
     </section>
 
     <section id="experience" class="portfolio-section">
-      <p class="eyebrow">Experience</p>
-      <h2>Where I’ve worked</h2>
+      <p class="eyebrow">Experience & Hackathons</p>
+      <h2>Where I’ve worked & competed</h2>
 
-      <div class="experience-grid">
-        <article class="experience-card">
-          <span>2023</span>
-          <h3>ECELL DMCE</h3>
-          <p>Frontend Developer</p>
-        </article>
-      </div>
+      <div
+        id="ecell-experience-root"
+        data-timeline='<%- JSON.stringify(experienceNodes) %>'
+      ></div>
     </section>
 
     <section id="contact" class="portfolio-section portfolio-section--dark">
@@ -265,6 +264,7 @@
       </a>
     </section>
 
+
     <canvas id="girl-stage" aria-hidden="true"></canvas>
 
     <script type="importmap">
@@ -276,11 +276,27 @@
         }
       }
     </script>
-
+    <script type="importmap">
+      {
+        "imports": {
+          "react": "https://esm.sh/react@19.0.0",
+          "react-dom/client": "https://esm.sh/react-dom@19.0.0/client?deps=react@19.0.0",
+          "three": "https://esm.sh/three@0.170.0",
+          "d3-shape": "https://esm.sh/d3-shape@3",
+          "d3-scale": "https://esm.sh/d3-scale@4",
+          "d3-array": "https://esm.sh/d3-array@3",
+          "motion": "https://esm.sh/motion@11?deps=react@19.0.0,react-dom@19.0.0",
+          "@bklitui/ui/charts": "https://esm.sh/@bklitui/ui/charts?deps=react@19.0.0,react-dom@19.0.0"
+        }
+      }
+    </script>
+    
+    <script type="module" src="/js/experience-chart.js"></script>
     <script type="module" src="/js/lanyard-init.js"></script>
     <script type="module" src="/js/letter-glitch.js"></script>
     <script src="/js/orbit-stack.js"></script>
     <script src="/js/decrypted-text.js"></script>
+    <script src="/js/about.js"></script>
     <script type="module" src="/js/script.js"></script>
   </body>
 </html>

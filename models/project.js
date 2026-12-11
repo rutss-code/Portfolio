@@ -1,34 +1,41 @@
+
 const projects = [
   {
-    title: 'Project 1',
-    category: 'Full-stack', // small label above the title
-    description: 'Write what the project does and the tech you used.',
-    impact: 'Write the result or the problem it solved.',
-    stat: 'MERN', // chip on the picture, delete the line if you don't want one
-    // image: '/images/character-1.png', // your pixel character: put the file in public/images
+    title: 'Shetkari',
+    category: 'MERN · Python · ESP32 · Arduino',
+    description:
+      'IoT-powered smart farming platform for real-time soil monitoring, automated irrigation, ML-based crop forecasting, and NPK fertilizer recommendations.',
+    impact:
+      '3rd Place – Quantum Hacks | Recognized for real-world implementation potential.',
+    stat: 'IoT + ML',
+    image: '/images/project-1.png',
     live: '#',
-    github: '#'
+    github: 'https://github.com/rutss-code/SHETKARI',
   },
   {
-    title: 'Project 2',
-    category: 'IoT',
-    description: 'Write what the project does and the tech you used.',
-    impact: 'Write the result or the problem it solved.',
+    title: 'Smart Agriculture',
+    category: 'Embedded Systems · ESP32',
+    description:
+      'Sensor-driven telemetry system that processes hardware readings for real-time monitoring and automated device control.',
+    impact:
+      'Converts raw sensor data into reliable, actionable hardware responses.',
     stat: 'ESP32',
-    // image: '/images/character-2.png',
+    image: '/images/project-2.png',
     live: '#',
-    github: '#'
+    github: '#',
   },
   {
-    title: 'Project 3',
-    category: 'Web app',
-    description: 'Write what the project does and the tech you used.',
-    impact: 'Write the result or the problem it solved.',
-    stat: 'Node',
-    // image: '/images/character-3.png',
+    title: 'Electricity Bill Analyzer',
+    category: 'MERN · In Progress',
+    description:
+      'Web-based tool that calculates electricity bills using tariff slabs, tracks consumption, and supports fair mid-cycle bill splitting.',
+    impact:
+      'Simplifies billing calculations and makes shared electricity expenses transparent.',
+    stat: 'In Progress',
+    image: '/images/project-3.png',
     live: '#',
-    github: '#'
-  }
+    github: '#',
+  },
 ];
 
 module.exports = projects;

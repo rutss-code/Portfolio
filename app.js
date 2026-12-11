@@ -2,6 +2,7 @@ const express = require("express");
 const mongoose = require("mongoose");
 const path = require("path");
 const projects = require("./models/project");
+const { experienceNodes, experienceHighlights } = require("./models/experience");
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.get("/", (_req, res) => {
     name: "Rutuja Gujar",
     role: "Full-stack developer building MERN apps and IoT projects.",
     projects,
+    experienceNodes,
+    experienceHighlights,
   });
 });
 

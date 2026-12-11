@@ -14,18 +14,23 @@ const intro = document.querySelector("#hero-intro");
 const topSection = document.querySelector("#top") || intro;
 const aboutSection = document.querySelector("#about");
 const workSection = document.querySelector("#work");
+const experienceSection = document.querySelector("#experience");
+const contactSection = document.querySelector("#contact");
 const girlStage = document.querySelector("#girl-stage");
 const girlContext = girlStage.getContext("2d");
 
-// Only jump across Hero (#top), About (#about), and Work (#work)
 const jumpTargets = [
   topSection,
   aboutSection,
   workSection,
+  experienceSection,
+  contactSection,
 ].filter(Boolean);
 
 const aboutIndex = Math.max(1, jumpTargets.indexOf(aboutSection));
 const workIndex = workSection ? jumpTargets.indexOf(workSection) : -1;
+const experienceIndex = experienceSection ? jumpTargets.indexOf(experienceSection) : -1;
+const contactIndex = contactSection ? jumpTargets.indexOf(contactSection) : -1;
 
 const reduceMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)"
@@ -87,12 +92,28 @@ const SECTION_LANDING_CONFIG = {
     mobileBottomOffset: 36,
     desktopXRatio: 0.88,
     mobileXRatio: 0.82,
+    showTuft: true,
   },
   about: {
     desktopBottomOffset: 48,
     mobileBottomOffset: 40,
     desktopXRatio: 0.9,
     mobileXRatio: 0.84,
+    showTuft: true,
+  },
+  experience: {
+    desktopBottomOffset: 48,
+    mobileBottomOffset: 36,
+    desktopXRatio: 0.88,
+    mobileXRatio: 0.82,
+    showTuft: true,
+  },
+  contact: {
+    desktopBottomOffset: 36,
+    mobileBottomOffset: 28,
+    desktopXRatio: 0.88,
+    mobileXRatio: 0.82,
+    showTuft: false,
   },
 };
 
@@ -100,7 +121,20 @@ function getSectionLandingConfig(sectionEl) {
   if (sectionEl === aboutSection) {
     return { ...SECTION_LANDING_CONFIG.default, ...SECTION_LANDING_CONFIG.about };
   }
+  if (sectionEl === experienceSection) {
+    return { ...SECTION_LANDING_CONFIG.default, ...SECTION_LANDING_CONFIG.experience };
+  }
+  if (sectionEl === contactSection) {
+    return { ...SECTION_LANDING_CONFIG.default, ...SECTION_LANDING_CONFIG.contact };
+  }
   return SECTION_LANDING_CONFIG.default;
+}
+
+function shouldShowTuftForSection(sectionEl) {
+  if (!sectionEl || sectionEl === topSection || sectionEl === intro) {
+    return false;
+  }
+  return getSectionLandingConfig(sectionEl).showTuft !== false;
 }
 
 function hideHeroSceneGirlOnce() {
@@ -152,24 +186,40 @@ function getSectionTarget(sectionEl) {
   };
 }
 
-// Clear target index across #top, #about, and #work (never #experience or #contact)
 function getTargetSectionFromScroll() {
   const y = window.scrollY;
   const heroCutoff = Math.max(120, canvasHeight * 0.35);
+  const triggerLine = y + window.innerHeight * 0.45;
 
   if (y < heroCutoff) {
     return 0;
   }
 
-  if (workSection && workIndex !== -1) {
-    const workTopAbs = workSection.getBoundingClientRect().top + y;
-    // Enter #work once scrolled reasonably into it; jump back to #about once scrolled above workTop - 120
-    if (y + window.innerHeight * 0.45 >= workTopAbs) {
-      return workIndex;
+  const atBottom =
+    window.scrollY + window.innerHeight >=
+    document.documentElement.scrollHeight - 20;
+
+  if (atBottom && contactIndex !== -1) {
+    return contactIndex;
+  }
+
+  let activeIdx = aboutIndex;
+
+  const orderedSections = [
+    { el: workSection, idx: workIndex },
+    { el: experienceSection, idx: experienceIndex },
+    { el: contactSection, idx: contactIndex },
+  ];
+
+  for (const { el, idx } of orderedSections) {
+    if (!el || idx === -1) continue;
+    const sectionTopAbs = el.getBoundingClientRect().top + y;
+    if (triggerLine >= sectionTopAbs) {
+      activeIdx = idx;
     }
   }
 
-  return aboutIndex;
+  return activeIdx;
 }
 
 function beginJumpTo(targetIdx, now = performance.now()) {
@@ -385,7 +435,7 @@ function updateGirlStage(now) {
     return;
   }
 
-  // Jump animation between #top, #about, and #work (does not hijack user scroll)
+  // Jump animation across sections (does not hijack user scroll)
   if (sectionJumpActive) {
     clearGirlRegion();
     const rawT = Math.min(1, (now - sectionJumpStartTime) / SECTION_JUMP_DURATION_MS);
@@ -397,7 +447,8 @@ function updateGirlStage(now) {
     const currentY = baseY - arcLift;
 
     const frame = rawT < 0.5 ? "jump" : "fall";
-    if (currentSectionIdx > 0) {
+    const targetEl = jumpTargets[currentSectionIdx];
+    if (shouldShowTuftForSection(targetEl)) {
       drawAboutTuft(sectionJumpToX, sectionJumpToY, cellSize);
     }
     drawGirlSprite(girlContext, frame, currentX, currentY, cellSize, sectionJumpFlip);
@@ -412,8 +463,9 @@ function updateGirlStage(now) {
   // Keep her planted at the active section's landing point
   if (hasEnteredSectionJumps && jumpTargets[currentSectionIdx]) {
     clearGirlRegion();
-    const { landingFootY, targetX } = getSectionTarget(jumpTargets[currentSectionIdx]);
-    if (currentSectionIdx > 0) {
+    const activeEl = jumpTargets[currentSectionIdx];
+    const { landingFootY, targetX } = getSectionTarget(activeEl);
+    if (shouldShowTuftForSection(activeEl)) {
       drawAboutTuft(targetX, landingFootY, cellSize);
     }
     drawGirlSprite(girlContext, "idle", targetX, landingFootY, cellSize, false);
@@ -602,3 +654,63 @@ if (reduceMotion) {
   lastBgDraw = prevFrameNow;
   requestAnimationFrame(animate);
 }
+
+// About section animations: scroll reveal, count-up, card spotlight
+(() => {
+  document.documentElement.classList.add("js");
+
+  if (!aboutSection) return;
+
+  aboutSection
+    .querySelectorAll(".ab-reveal")
+    .forEach((el, i) => el.style.setProperty("--i", i % 6));
+
+  const countUp = (el) => {
+    const target = parseFloat(el.dataset.count);
+    const decimals = parseInt(el.dataset.decimals || "0", 10);
+    if (Number.isNaN(target)) return;
+    if (reduceMotion) {
+      el.textContent = target.toFixed(decimals);
+      return;
+    }
+    const start = performance.now();
+    const dur = 1400;
+    const tick = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = (target * eased).toFixed(decimals);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  const reveal = (el) => {
+    el.classList.add("is-in");
+    el.querySelectorAll("[data-count]").forEach(countUp);
+    requestAnimationFrame(updateLayoutMetrics);
+  };
+
+  if (!("IntersectionObserver" in window)) {
+    aboutSection.querySelectorAll(".ab-reveal").forEach(reveal);
+  } else {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          reveal(entry.target);
+          io.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.2 }
+    );
+    aboutSection.querySelectorAll(".ab-reveal").forEach((el) => io.observe(el));
+  }
+
+  aboutSection.querySelectorAll(".ab-card").forEach((card) => {
+    card.addEventListener("pointermove", (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    });
+  });
+})();
