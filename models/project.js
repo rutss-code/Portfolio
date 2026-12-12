@@ -25,17 +25,17 @@ const projects = [
     github: '#',
   },
   {
-    title: 'Electricity Bill Analyzer',
-    category: 'MERN · In Progress',
-    description:
-      'Web-based tool that calculates electricity bills using tariff slabs, tracks consumption, and supports fair mid-cycle bill splitting.',
-    impact:
-      'Simplifies billing calculations and makes shared electricity expenses transparent.',
-    stat: 'In Progress',
-    image: '/images/project-3.png',
-    live: '#',
-    github: '#',
-  },
+  id: 3,
+  badge: "COMING SOON",
+  stack: "MERN · AI/ML · IN PROGRESS",
+  title: "Project 03 — Coming Soon",
+  description:
+    "Currently building the next end-to-end project. Exploring deeper backend architecture, smarter automation, and real-world problem solving.",
+  impact: "In active development — repository and live demo launching soon.",
+  githubUrl: null,
+  liveUrl: null,
+  isComingSoon: true
+},
 ];
 
 module.exports = projects;
